@@ -1,12 +1,7 @@
-
 #include <raylib.h>
 #include "jogo.h"
 
-/*
- * Redesenha a tela a cada quadro ate uma tecla ser pressionada e a retorna.
- * telaFinal = 0 desenha a exploracao; 1 desenha a tela de fim de jogo.
- * Se a janela for fechada pelo X, retorna KEY_Q para encerrar a partida.
- */
+
 int esperarTecla(Jogo *j, int telaFinal, int resultado) {
     int tecla;
 
@@ -29,8 +24,8 @@ int esperarTecla(Jogo *j, int telaFinal, int resultado) {
 }
 
 /*
- * Altera a posicao (linha, coluna) do jogador conforme a direcao pressionada.
- * Pressupoe que movimentoValido() ja verificou limites e paredes (#).
+ * Altera os indices de linha e coluna na grade do mapa conforme o comando.
+ * Como recebe ponteiros, altera diretamente as variaveis passadas na chamada.
  */
 void moverJogador(int *linha, int *coluna, int comando) {
     switch (comando) {
