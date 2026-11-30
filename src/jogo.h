@@ -22,6 +22,9 @@ typedef struct {
   char msg[TAM_MSG];
 } Jogo;
 
+/* jogador.c */
+int esperarTecla(Jogo *j, int telaFinal, int resultado);
+void moverJogador(int *linha, int *coluna, int comando);
 /*
  * ===================================================
  *  FUNÇÕES DO MAPA
