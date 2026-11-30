@@ -4,26 +4,60 @@
 #define TAM 28
 #define ESPACO 10
 
-int CarregarMapa(const char *nomeArquivo, Jogo *j) {
+int charValido(char c) {
+  switch (c) {
+  case '#':
+  case 'P':
+  case '.':
+  case 'C':
+  case 'S':
+  case 'R':
+    return 1;
+    break;
+  default:
+    return 0;
+  }
+}
+
+int carregarMapa(const char *nomeArquivo, Jogo *j) {
   FILE *mapa = fopen(nomeArquivo, "r");
   int i, k;
 
-  if (mapa == NULL) {
+  /*==========================================================
+   *  LEITURA DO ARQUIVO
+   *  verificação básica do arquivo e do número de linhas, colunas, cristais e
+   energia
+   ============================================================*/
+
+  if (mapa == NULL) { // verificação básica se o arquivo abriu
     return 0;
   } else {
     if (fscanf(mapa, "%d %d %d %d", &j->linhas, &j->colunas, &j->energia,
                &j->minimoCristais) !=
         4) { // verifica se o numero de colunas, linhas, energia e minimo de
-      fclose(mapa); // cristais foram lidos corretamente
+      fclose(mapa); // cristais foram lidos corretamente, visto que fscanf
+                    // retorna o numero de variáveis lidas
       return 0;
     }
 
-    if (j->colunas > MAX_COLUNAS ||
-        j->linhas > MAX_LINHAS) { // verifica se o numero de linhas e colunas
-                                  // esta dentro do limite
+    if ((j->colunas > MAX_COLUNAS || j->colunas < 1) ||
+        (j->linhas > MAX_LINHAS ||
+         j->linhas < 1)) { // verifica se o numero de linhas e colunas
+                           // esta dentro do limite
       fclose(mapa);
       return 0;
     }
+
+    if (j->minimoCristais < MIN_CRISTAIS) {
+      fclose(mapa);
+      return 0;
+    }
+
+    /* ====================================================================================
+     * LEITURA DO MAPA
+     * lemos um por um com fscanf dentro de um laço que vai preencher o vetor
+    mapa
+    ======================================================================================*/
 
     for (i = 0; i < j->linhas; i++) {
       for (k = 0; k < j->colunas; k++) {
@@ -37,16 +71,18 @@ int CarregarMapa(const char *nomeArquivo, Jogo *j) {
           j->linhasJ = i;
           j->colunasJ = k;
         }
+        if (charValido(j->mapa[i][k]) != 1) {
+          fclose(mapa);
+          return 0;
+        }
       }
-
-      j->mapa[i][j->colunas] = '\0'; // Consome quebras de linha
     }
   }
   fclose(mapa);
   return 1;
 }
 
-void DesenharJogo(Jogo *j) {
+void desenharJogo(Jogo *j) {
   int i, k;
   int x, y;
 
@@ -87,5 +123,25 @@ void DesenharJogo(Jogo *j) {
         break;
       }
     }
+  }
+}
+
+void atualizaJogador(Jogo *j) { j->mapa[j->linhasJ][j->colunasJ] = 'P'; }
+
+int validaMovimento(Jogo *j, int comando) {
+  Jogo t = *j; // criamos um Jogo "temporário", uma cópia do jogo atual
+
+  moverJogador(&t.linhasJ, &t.colunasJ,
+               comando); // usamos a função moverJogador para obter o
+                         // movimento no jogo "temporário"
+
+  if (t.linhasJ < j->linhas || t.linhasJ < 1 || t.colunasJ > j->colunas ||
+      t.colunasJ < 1) { // verificamos se o movimento é válido dentro das
+                        // condições do mapa
+    return 0;
+  } else if (t.mapa[t.linhasJ][t.colunasJ] == '#') {
+    return 0;
+  } else {
+    return 1;
   }
 }
