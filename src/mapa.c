@@ -1,31 +1,147 @@
 #include "jogo.h"
+#include "raylib.h"
 #include <stdio.h>
+#define TAM 28
+#define ESPACO 10
 
-int CarregarMapa(const char *nomeArquivo, Jogo *j) {
+int charValido(char c) {
+  switch (c) {
+  case '#':
+  case 'P':
+  case '.':
+  case 'C':
+  case 'S':
+  case 'R':
+    return 1;
+    break;
+  default:
+    return 0;
+  }
+}
+
+int carregarMapa(const char *nomeArquivo, Jogo *j) {
   FILE *mapa = fopen(nomeArquivo, "r");
   int i, k;
 
-  if (mapa == NULL) {
-    fclose(mapa);
+  /*==========================================================
+   *  LEITURA DO ARQUIVO
+   *  verificação básica do arquivo e do número de linhas, colunas, cristais e
+   energia
+   ============================================================*/
+
+  if (mapa == NULL) { // verificação básica se o arquivo abriu
     return 0;
   } else {
-    if ((fscanf(mapa, "%d %d", &j->colunas, &j->linhas) != 2) ||
-        (fscanf(mapa, " %d %d", &j->energia, &j->minimoCristais) !=
-         2)) {  // verifica se o numero de colunas, linhas, energia e minimo de
-                // cristais //
-      return 0; // foram lidos corretamente
+    if (fscanf(mapa, "%d %d %d %d", &j->linhas, &j->colunas, &j->energia,
+               &j->minimoCristais) !=
+        4) { // verifica se o numero de colunas, linhas, energia e minimo de
+      fclose(mapa); // cristais foram lidos corretamente, visto que fscanf
+                    // retorna o numero de variáveis lidas
+      return 0;
     }
 
+    if ((j->colunas > MAX_COLUNAS || j->colunas < 1) ||
+        (j->linhas > MAX_LINHAS ||
+         j->linhas < 1)) { // verifica se o numero de linhas e colunas
+                           // esta dentro do limite
+      fclose(mapa);
+      return 0;
+    }
+
+    if (j->minimoCristais < MIN_CRISTAIS) {
+      fclose(mapa);
+      return 0;
+    }
+
+    /* ====================================================================================
+     * LEITURA DO MAPA
+     * lemos um por um com fscanf dentro de um laço que vai preencher o vetor
+    mapa
+    ======================================================================================*/
+
     for (i = 0; i < j->linhas; i++) {
-      if (fgets(j->mapa[i], j->colunas, mapa) ==
-          NULL) { // verifica se os caracteres que formam o mapa foram lidos
-                  // corretamente
-        return 0;
-      };
+      for (k = 0; k < j->colunas; k++) {
+        if (fscanf(mapa, " %c",
+                   &j->mapa[i][k]) !=
+            1) { // verifica se os caracteres foram lidos corretamente
+          fclose(mapa);
+          return 0;
+        }
+        if (j->mapa[i][k] == 'P') {
+          j->linhasJ = i;
+          j->colunasJ = k;
+        }
+        if (charValido(j->mapa[i][k]) != 1) {
+          fclose(mapa);
+          return 0;
+        }
+      }
     }
   }
   fclose(mapa);
   return 1;
 }
 
-void DesenharJogo(Jogo *j) {}
+void desenharJogo(Jogo *j) {
+  int i, k;
+  int x, y;
+
+  for (i = 0; i < j->linhas; i++) {
+    for (k = 0; k < j->colunas; k++) {
+      // convertemos a posicao da matriz em coordenadas na tela
+      x = k * (TAM + ESPACO);
+      y = i * (TAM + ESPACO);
+
+      DrawRectangle(x, y, TAM, TAM,
+                    LIGHTGRAY); // caso base: todo o mapa é caminho livre
+      switch (j->mapa[i][k]) {
+      case '#':
+        DrawRectangle(x, y, TAM, TAM, DARKGRAY); // obstaculo
+        break;
+      case 'P': // jogador
+        DrawRectangle(x + TAM / 2, y + TAM / 2, TAM - 10, TAM - 10, MAGENTA);
+        DrawText("P", x + TAM / 2, y + TAM / 2, 24, RAYWHITE);
+        break;
+      case 'C': // cristal
+        DrawCircle(x + TAM / 2, y + TAM / 2, 10, GOLD);
+        break;
+      case 'R': // recuperacao
+        DrawRectangle(x + TAM / 2, y + TAM / 2, TAM - 10, TAM - 10, DARKGREEN);
+        DrawText("+", x + TAM / 2, y + TAM / 2, 24, RAYWHITE);
+        break;
+      case 'A': // armadilha
+        DrawRectangle(x + TAM / 2, y + TAM / 2, TAM - 10, TAM - 10, RED);
+        DrawText("A", x + TAM / 2, y + TAM / 2, 24, RAYWHITE);
+        break;
+      case 'E': // evento
+        DrawRectangle(x + TAM / 2, y + TAM / 2, TAM - 10, TAM - 10, PURPLE);
+        DrawText("?", x + TAM / 2, y + TAM / 2, 24, RAYWHITE);
+        break;
+      case 'S': // saida
+        DrawRectangle(x + TAM / 2, y + TAM / 2, TAM - 10, TAM - 10, BLUE);
+        DrawText("S", x + TAM / 2, y + TAM / 2, 24, RAYWHITE);
+        break;
+      }
+    }
+  }
+}
+
+void atualizaJogador(Jogo *j) { j->mapa[j->linhasJ][j->colunasJ] = 'P'; }
+
+int validaMovimento(Jogo *j, int comando) {
+  Jogo t = *j; // criamos um Jogo "temporário", uma cópia do jogo atual
+
+  moverJogador(&t.linhasJ, &t.colunasJ,
+               comando); // usamos a função moverJogador para obter o
+                         // movimento no jogo "temporário"
+
+  if (t.linhasJ < j->linhas || t.linhasJ < 1 || t.colunasJ > j->colunas ||
+      t.colunasJ < 1) { // verificamos se o movimento é válido dentro das
+                        // condições do mapa
+    return 0;
+  } else if (t.mapa[t.linhasJ][t.colunasJ] == '#') {
+    return 0;
+  } else {
+    return 1;
+  }
+}

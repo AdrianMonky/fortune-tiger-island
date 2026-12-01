@@ -9,6 +9,9 @@
 #define VITORIA 1
 #define DERROTA 2
 #define DESISTIU 3
+#define ALTURA_TELA 750
+#define LARGURA_TELA 1160
+#define MIN_CRISTAIS 3
 
 typedef struct {
   char mapa[MAX_LINHAS][MAX_COLUNAS];
@@ -21,13 +24,22 @@ typedef struct {
 } Jogo;
 
 /*
+ *=====================================================
+ * FUNÇÕES DO JOGADOR
+ *=====================================================
+ */
+int esperarTecla(Jogo *j, int telaFinal, int resultado);
+void moverJogador(int *linha, int *coluna, int comando);
+/*
  * ===================================================
  *  FUNÇÕES DO MAPA
  * ===================================================
  */
 
-int CarregarMapa(const char *nomeArquivo, Jogo *j);
-void DesenharJogo(Jogo *j);
-int ValidaMovimento(Jogo *j, int comando);
+int charValido(char c);
+int carregarMapa(const char *nomeArquivo, Jogo *j);
+void desenharJogo(Jogo *j);
+void atualizaJogador(Jogo *j);
+int validaMovimento(Jogo *j, int comando);
 
 #endif // !JOGO_H
