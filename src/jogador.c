@@ -8,7 +8,7 @@ int esperarTecla(Jogo *j, int telaFinal, int resultado) {
     while (!WindowShouldClose()) {
         BeginDrawing();
         if (telaFinal) {
-            desenharFimDeJogo(j, resultado);
+            mostrarFimDeJogo(j, resultado);
         } else {
             desenharJogo(j);
         }

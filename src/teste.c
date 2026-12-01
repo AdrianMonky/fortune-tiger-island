@@ -8,8 +8,8 @@ int main() {
 
   while (!WindowShouldClose()) {
     BeginDrawing();
-    CarregarMapa(MAPA, &j);
-    DesenharJogo(&j);
+    carregarMapa(MAPA, &j);
+    desenharJogo(&j);
     EndDrawing();
   }
 

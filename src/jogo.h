@@ -42,4 +42,13 @@ void desenharJogo(Jogo *j);
 void atualizaJogador(Jogo *j);
 int validaMovimento(Jogo *j, int comando);
 
+/*
+ * ===================================================
+ *  FUNÇÕES DE EVENTOS
+ * ===================================================
+ */
+void verificaVitoria(Jogo *j);
+int mostrarFimDeJogo(Jogo *j, int resultado);
+int chegouNaSaida(Jogo *j);
+
 #endif // !JOGO_H
