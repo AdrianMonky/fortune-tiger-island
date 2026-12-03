@@ -126,7 +126,14 @@ void desenharJogo(Jogo *j) {
   }
 }
 
-void atualizaJogador(Jogo *j) { j->mapa[j->linhasJ][j->colunasJ] = 'P'; }
+void atualizaJogador(Jogo *j) {
+  j->mapa[j->linhasA][j->colunasA] =
+      '.'; // transformamos a posição anterior do jogador (capturada por
+           // moverJogador) em caminho livre
+  j->mapa[j->linhasJ][j->colunasJ] =
+      'P'; // transformamos a nova (atual) posição do jogador em 'P', para
+           // redesenhar
+}
 
 int validaMovimento(Jogo *j, int comando) {
   Jogo t = *j; // criamos um Jogo "temporário", uma cópia do jogo atual

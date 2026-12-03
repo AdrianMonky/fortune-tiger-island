@@ -17,6 +17,7 @@ typedef struct {
   char mapa[MAX_LINHAS][MAX_COLUNAS];
   int linhas, colunas;   // dimensões lidas do arquivo
   int linhasJ, colunasJ; // posição do jogador
+  int linhasA, colunasA; // posição anterior do jogador
   int energia;
   int minimoCristais;
   int cristais, turnos;
