@@ -6,6 +6,7 @@
 
 int main() {
   Jogo jogo = {0};
+  int iniciado = 0;
 
   InitWindow(LARGURA_TELA, ALTURA_TELA, "Fortune Tiger Island");
   SetTargetFPS(60);
@@ -17,6 +18,19 @@ int main() {
   {
     jogo.linhasA = jogo.linhasJ;
     jogo.colunasA = jogo.colunasJ;
+
+    while (!WindowShouldClose() && !iniciado)
+    {
+      int tecla = GetKeyPressed();
+      if (tecla == KEY_ENTER || tecla == KEY_SPACE)
+      {
+        iniciado = 1;
+      }
+
+      BeginDrawing();
+      desenharTelaTitulo();
+      EndDrawing();
+    }
 
     while (!WindowShouldClose())
     {

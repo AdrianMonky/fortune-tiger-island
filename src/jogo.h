@@ -12,6 +12,8 @@
 #define ALTURA_TELA 750
 #define LARGURA_TELA 1160
 #define MIN_CRISTAIS 3
+#define TELA_TITULO 0
+#define TELA_JOGO 1
 
 typedef struct {
   char mapa[MAX_LINHAS][MAX_COLUNAS];
@@ -55,5 +57,6 @@ int mostrarFimDeJogo(Jogo *j, int resultado);
 int chegouNaSaida(Jogo *j);
 void escuridao(Jogo *j);
 void desenharEscuridao(const Jogo *j);
+void desenharTelaTitulo(void);
 
 #endif // !JOGO_H

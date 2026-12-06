@@ -1,5 +1,6 @@
 #include "jogo.h"
 #include "raylib.h"
+#include <math.h>
 
 #define TAM_CELULA 28
 #define ESPACO_CELULA 10
@@ -53,24 +54,43 @@ void verificaVitoria(Jogo *j){//lógica que verifica se o jogador realmente ganh
       
 }
 
-void escuridao(Jogo *j)
+void escuridao(Jogo *j) //habilita o efeito de escuridão do evento especial
 {
       j->passosEscuridao = 5;
 }
 
-void desenharEscuridao(const Jogo *j)
+void desenharEscuridao(const Jogo *j) //realmente desenha a escuridão do evento especial
 {
       if (j->passosEscuridao <= 0)
       {
             return;
       }
 
-      int centroX = j->colunasJ * (TAM_CELULA + ESPACO_CELULA) + TAM_CELULA / 2;
-      int centroY = j->linhasJ * (TAM_CELULA + ESPACO_CELULA) + TAM_CELULA / 2;
+      float centroX = (j->colunasJ * (TAM_CELULA + ESPACO_CELULA) + TAM_CELULA / 2);
+      float centroY = (j->linhasJ * (TAM_CELULA + ESPACO_CELULA) + TAM_CELULA / 2);
 
-      DrawRectangle(0, 0, LARGURA_TELA, ALTURA_TELA, BLACK);
+      DrawRing(
+          (Vector2){centroX, centroY},
+          RAIO_VISAO - 15,
+          1500.0f,
+          0.0f,
+          360.0f,
+          64,
+          (Color){0, 0, 0, 120});
+      DrawRing(
+          (Vector2){centroX, centroY},
+          RAIO_VISAO,
+          1500.0f,
+          0.0f,
+          360.0f,
+          64,
+          BLACK);
+}
 
-      BeginBlendMode(BLEND_SUBTRACT_ALPHA);
-      DrawCircle(centroX, centroY, RAIO_VISAO, (Color){255, 255, 255, 255});
-      EndBlendMode();
+void desenharTelaTitulo(void)
+{
+      ClearBackground(BLACK);
+      DrawText("FORTUNE TIGER ISLAND", 220, 220, 48, GOLD);
+      DrawText("Pressione ENTER ou ESPAÇO para jogar", 240, 320, 24, RAYWHITE);
+      DrawText("Q ou fechar janela para sair", 240, 370, 20, LIGHTGRAY);
 }

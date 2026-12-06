@@ -138,6 +138,8 @@ void desenharJogo(Jogo *j) {
 
   snprintf(cristal_str, sizeof(energia_str), "%d", j->cristais);
   DrawText(cristal_str, cristal_x, hud_y, 24, RAYWHITE);
+
+  desenharEscuridao(j);
 }
 
 void atualizaJogador(Jogo *j) {
