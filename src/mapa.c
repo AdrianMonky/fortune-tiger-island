@@ -11,6 +11,8 @@ int charValido(char c) {
   case '.':
   case 'C':
   case 'S':
+  case 'A':
+  case 'E':
   case 'R':
     return 1;
     break;
@@ -126,14 +128,20 @@ void desenharJogo(Jogo *j) {
   }
 }
 
-void atualizaJogador(Jogo *j) { j->mapa[j->linhasJ][j->colunasJ] = 'P'; }
+void atualizaJogador(Jogo *j) {
+  j->mapa[j->linhasA][j->colunasA] =
+      '.'; // transformamos a posição anterior do jogador (capturada por
+           // moverJogador) em caminho livre
+  j->mapa[j->linhasJ][j->colunasJ] =
+      'P'; // transformamos a nova (atual) posição do jogador em 'P', para
+           // redesenhar
+}
 
 int validaMovimento(Jogo *j, int comando) {
   Jogo t = *j; // criamos um Jogo "temporário", uma cópia do jogo atual
 
-  moverJogador(&t.linhasJ, &t.colunasJ,
-               comando); // usamos a função moverJogador para obter o
-                         // movimento no jogo "temporário"
+  moverJogador(&t, comando); // usamos a função moverJogador para obter o
+                             // movimento no jogo "temporário"
 
   if (t.linhasJ < j->linhas || t.linhasJ < 1 || t.colunasJ > j->colunas ||
       t.colunasJ < 1) { // verificamos se o movimento é válido dentro das
