@@ -1,59 +1,61 @@
-#include <raylib.h>
 #include "jogo.h"
-
+#include <raylib.h>
 
 int esperarTecla(Jogo *j, int telaFinal, int resultado) {
-    int tecla;
+  int tecla;
 
-    while (!WindowShouldClose()) {
-        BeginDrawing();
-        if (telaFinal) {
-            mostrarFimDeJogo(j, resultado);
-        } else {
-            desenharJogo(j);
-        }
-        EndDrawing();
-
-        tecla = GetKeyPressed();
-        if (tecla != 0) {
-            return tecla;
-        }
+  while (!WindowShouldClose()) {
+    BeginDrawing();
+    if (telaFinal) {
+      mostrarFimDeJogo(j, resultado);
+    } else {
+      desenharJogo(j);
     }
+    EndDrawing();
 
-    return KEY_Q;
+    tecla = GetKeyPressed();
+    if (tecla != 0) {
+      return tecla;
+    }
+  }
+
+  return KEY_Q;
 }
 
 /*
  * Altera os indices de linha e coluna na grade do mapa conforme o comando.
  * Como recebe ponteiros, altera diretamente as variaveis passadas na chamada.
  */
-void moverJogador(int *linha, int *coluna, int comando) {
-    switch (comando) {
-        case KEY_UP:
-        case KEY_W:
-        case 'w':
-            (*linha)--;
-            break;
+void moverJogador(Jogo *jogo, int comando) {
+  jogo->linhasA = jogo->linhasJ;
+  jogo->colunasA = jogo->colunasJ;
 
-        case KEY_DOWN:
-        case KEY_S:
-        case 's':
-            (*linha)++;
-            break;
+  switch (comando) {
+  case KEY_UP:
+  case KEY_W:
+  case 'w':
+    jogo->linhasJ--;
+    break;
 
-        case KEY_LEFT:
-        case KEY_A:
-        case 'a':
-            (*coluna)--;
-            break;
+  case KEY_DOWN:
+  case KEY_S:
+  case 's':
+    jogo->linhasJ++;
+    break;
 
-        case KEY_RIGHT:
-        case KEY_D:
-        case 'd':
-            (*coluna)++;
-            break;
+  case KEY_LEFT:
+  case KEY_A:
+  case 'a':
+    jogo->colunasJ--;
+    break;
 
-        default:
-            break;
-    }
+  case KEY_RIGHT:
+  case KEY_D:
+  case 'd':
+    jogo->colunasJ++;
+    break;
+
+  default:
+    break;
+  }
 }

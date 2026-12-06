@@ -30,7 +30,7 @@ typedef struct {
  *=====================================================
  */
 int esperarTecla(Jogo *j, int telaFinal, int resultado);
-void moverJogador(int *linha, int *coluna, int comando);
+void moverJogador(Jogo *jogo, int comando);
 /*
  * ===================================================
  *  FUNÇÕES DO MAPA
