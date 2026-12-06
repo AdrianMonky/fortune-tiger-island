@@ -5,23 +5,34 @@
 #define MAPA "../mapas/map1.txt"
 
 int main() {
-  Jogo jogo;
+  Jogo jogo = {0};
 
   InitWindow(LARGURA_TELA, ALTURA_TELA, "Fortune Tiger Island");
+  SetTargetFPS(60);
 
   if (carregarMapa(MAPA, &jogo) == 0) {
     printf("Erro ao carregar o mapa/ mapa inválido!");
-  } else {
-    while (!WindowShouldClose()) {
-      BeginDrawing();
-      desenharJogo(&jogo);
-      if (validaMovimento(&jogo, esperarTecla(&jogo, 0, 0))) {
-        moverJogador(&jogo, esperarTecla(&jogo, 0, 0));
+  }
+  else
+  {
+    jogo.linhasA = jogo.linhasJ;
+    jogo.colunasA = jogo.colunasJ;
+
+    while (!WindowShouldClose())
+    {
+      int tecla = esperarTecla(&jogo, 0, 0);
+      if (WindowShouldClose() || tecla == 0)
+      {
+        break;
       }
-      atualizaJogador(&jogo);
-      EndDrawing();
+
+      if (validaMovimento(&jogo, tecla))
+      {
+        moverJogador(&jogo, tecla);
+        atualizaJogador(&jogo);
+      }
     }
   }
-
+  CloseWindow();
   return 0;
 }

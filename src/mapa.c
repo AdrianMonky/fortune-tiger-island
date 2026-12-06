@@ -126,15 +126,37 @@ void desenharJogo(Jogo *j) {
       }
     }
   }
+
+  char energia_str[16];
+  char cristal_str[16];
+  int energia_x = x + TAM / 2;
+  int hud_y = y + TAM / 2;
+  int cristal_x = energia_x + MeasureText(energia_str, 24) + 12;
+
+  snprintf(energia_str, sizeof(energia_str), "%d", j->energia);
+  DrawText(energia_str, energia_x, hud_y, 24, RAYWHITE);
+
+  snprintf(cristal_str, sizeof(energia_str), "%d", j->cristais);
+  DrawText(cristal_str, cristal_x, hud_y, 24, RAYWHITE);
 }
 
 void atualizaJogador(Jogo *j) {
-  j->mapa[j->linhasA][j->colunasA] =
-      '.'; // transformamos a posição anterior do jogador (capturada por
-           // moverJogador) em caminho livre
-  j->mapa[j->linhasJ][j->colunasJ] =
-      'P'; // transformamos a nova (atual) posição do jogador em 'P', para
-           // redesenhar
+  if (j->mapa[j->linhasA][j->colunasA] != 'S')
+  {
+    j->mapa[j->linhasA][j->colunasA] = '.';
+  }
+
+  if (j->mapa[j->linhasJ][j->colunasJ] == 'S')
+  {
+    if (!chegouNaSaida(j))
+    {
+      j->mapa[j->linhasJ][j->colunasJ] = 'P';
+    }
+    return;
+  }
+
+  j->mapa[j->linhasJ][j->colunasJ] = 'P'; // transformamos a nova (atual) posição do jogador em 'P', para
+                                          // redesenhar
 }
 
 int validaMovimento(Jogo *j, int comando) {
@@ -143,13 +165,18 @@ int validaMovimento(Jogo *j, int comando) {
   moverJogador(&t, comando); // usamos a função moverJogador para obter o
                              // movimento no jogo "temporário"
 
-  if (t.linhasJ < j->linhas || t.linhasJ < 1 || t.colunasJ > j->colunas ||
-      t.colunasJ < 1) { // verificamos se o movimento é válido dentro das
+  if (t.linhasJ >= j->linhas || t.linhasJ < 0 || t.colunasJ >= j->colunas ||
+      t.colunasJ < 0) { // verificamos se o movimento é válido dentro das
                         // condições do mapa
     return 0;
   } else if (t.mapa[t.linhasJ][t.colunasJ] == '#') {
     return 0;
   } else {
+    j->energia -= 1;
+    if (j->passosEscuridao > 0)
+    {
+      j->passosEscuridao--;
+    }
     return 1;
   }
 }

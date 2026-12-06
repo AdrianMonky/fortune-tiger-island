@@ -22,6 +22,7 @@ typedef struct {
   int minimoCristais;
   int cristais, turnos;
   char msg[TAM_MSG];
+  int passosEscuridao;
 } Jogo;
 
 /*
@@ -48,8 +49,11 @@ int validaMovimento(Jogo *j, int comando);
  *  FUNÇÕES DE EVENTOS
  * ===================================================
  */
+void processarCasa(Jogo *j);
 void verificaVitoria(Jogo *j);
 int mostrarFimDeJogo(Jogo *j, int resultado);
 int chegouNaSaida(Jogo *j);
+void escuridao(Jogo *j);
+void desenharEscuridao(const Jogo *j);
 
 #endif // !JOGO_H
