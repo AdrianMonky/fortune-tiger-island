@@ -22,7 +22,7 @@
 *.hex
 bin/
 build/
-visualizer
+jogo
 
 # Precomp Headers
 *.gch
