@@ -140,25 +140,23 @@ void desenharJogo(Jogo *j) {
   DrawText(cristal_str, cristal_x, hud_y, 24, RAYWHITE);
 
   desenharEscuridao(j);
+  if (j->msg[0] != '\0')
+  {
+    DrawText(j->msg, 20, ALTURA_TELA - 45, 24, YELLOW);
+  }
 }
 
-void atualizaJogador(Jogo *j) {
+void atualizaJogador(Jogo *j)
+{
   if (j->mapa[j->linhasA][j->colunasA] != 'S')
   {
     j->mapa[j->linhasA][j->colunasA] = '.';
   }
 
-  if (j->mapa[j->linhasJ][j->colunasJ] == 'S')
+  if (j->mapa[j->linhasJ][j->colunasJ] != 'S')
   {
-    if (!chegouNaSaida(j))
-    {
-      j->mapa[j->linhasJ][j->colunasJ] = 'P';
-    }
-    return;
+    j->mapa[j->linhasJ][j->colunasJ] = 'P';
   }
-
-  j->mapa[j->linhasJ][j->colunasJ] = 'P'; // transformamos a nova (atual) posição do jogador em 'P', para
-                                          // redesenhar
 }
 
 int ehTeclaMovimento(int comando) // impede de gastar energia ao apertar uma tecla que não é de movimento
@@ -186,8 +184,11 @@ int validaMovimento(Jogo *j, int comando)
     return 0;
   } else if (t.mapa[t.linhasJ][t.colunasJ] == '#') {
     return 0;
-  } else {
+  }
+  else
+  {
     j->energia -= 1;
+    j->msg[0] = '\0';
     if (j->passosEscuridao > 0)
     {
       j->passosEscuridao--;

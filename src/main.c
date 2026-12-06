@@ -1,6 +1,7 @@
 #include "jogo.h"
 #include "raylib.h"
 #include <stdio.h>
+#include <string.h>
 
 #define MAPA "../mapas/map1.txt"
 
@@ -50,13 +51,17 @@ int main() {
         else
         {
           confirmarQ = 1;
-          DrawText("Pressione q novamente para desistir.", (LARGURA_TELA / 2) - (MeasureText("Pressione q novamente para desistir.", 24)/2), ALTURA_TELA/2, 24, WHITE);
+          snprintf(jogo.msg, TAM_MSG, "Pressione Q novamente para sair");
           continue;
         }
       }
       else
       {
-        confirmarQ = 0;
+        if (confirmarQ)
+        {
+          confirmarQ = 0;
+          jogo.msg[0] = '\0';
+        }
       }
 
       if (validaMovimento(&jogo, tecla))

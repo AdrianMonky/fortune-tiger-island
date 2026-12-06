@@ -1,6 +1,8 @@
 #include "jogo.h"
 #include "raylib.h"
 #include <math.h>
+#include <stdio.h>
+#include <string.h>
 
 #define TAM_CELULA 28
 #define ESPACO_CELULA 10
@@ -37,7 +39,7 @@ int chegouNaSaida(Jogo *j){ //verifica se o jogador está com a quantidade neces
       return 0;
 }
 
-void verificaVitoria(Jogo *j)//lógica que verifica se o jogador realmente ganhou o jogo
+void verificaVitoria(Jogo *j) // lógica que verifica se o jogador realmente ganhou o jogo
 {
       if (chegouNaSaida(j))
       {
@@ -45,7 +47,7 @@ void verificaVitoria(Jogo *j)//lógica que verifica se o jogador realmente ganho
       }
       else
       {
-            DrawText("Faltam cristais", 200, 200, 30, GREEN);
+            snprintf(j->msg, TAM_MSG, "Faltam cristais! (%d/%d)", j->cristais, j->minimoCristais);
       }
 }
 
