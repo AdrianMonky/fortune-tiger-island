@@ -5,10 +5,10 @@
 #define MAX_LINHAS 20
 #define MAX_COLUNAS 40
 #define TAM_MSG 80
-#define EM_ANDAMENTO 0
-#define VITORIA 1
-#define DERROTA 2
-#define DESISTIU 3
+#define EM_ANDAMENTO 1
+#define VITORIA 2
+#define DERROTA 3
+#define DESISTIU 4
 #define ALTURA_TELA 750
 #define LARGURA_TELA 1160
 #define MIN_CRISTAIS 3
@@ -25,6 +25,7 @@ typedef struct {
   int cristais, turnos;
   char msg[TAM_MSG];
   int passosEscuridao;
+  int status;
 } Jogo;
 
 /*

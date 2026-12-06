@@ -37,26 +37,38 @@ int chegouNaSaida(Jogo *j){ //verifica se o jogador está com a quantidade neces
       return 0;
 }
 
-int mostrarFimDeJogo(Jogo *j, int resultado){ //mostra a tela de fim de jogo
-      (void) j;
-      ClearBackground(BLACK);
-      if (resultado == 1) {
-            DrawText("FORTUNE TIGER ISLAND", 220, 220, 48, GOLD);
-            DrawText("Pressione ENTER ou ESPAÇO para jogar", 240, 320, 24, RAYWHITE);
-            DrawText("Q ou fechar janela para sair", 240, 370, 20, LIGHTGRAY);
-      }
-      return 0;
-}
-
-void verificaVitoria(Jogo *j){//lógica que verifica se o jogador realmente ganhou o jogo
+void verificaVitoria(Jogo *j)//lógica que verifica se o jogador realmente ganhou o jogo
+{
       if (chegouNaSaida(j))
       {
-            mostrarFimDeJogo(j, VITORIA);
+            j->status = VITORIA;
       }
-      else {
+      else
+      {
             DrawText("Faltam cristais", 200, 200, 30, GREEN);
       }
-      
+}
+
+int mostrarFimDeJogo(Jogo * j, int resultado)
+{
+      (void)j;
+      ClearBackground(BLACK);
+
+      if (resultado == VITORIA)
+      {
+            DrawText("VITORIA! Voce escapou da ilha!", 220, 220, 36, GOLD);
+      }
+      else if (resultado == DERROTA)
+      {
+            DrawText("DERROTA! Sua energia acabou.", 220, 220, 36, RED);
+      }
+      else if (resultado == DESISTIU)
+      {
+            DrawText("VOCE SAIU DO JOGO.", 220, 220, 36, LIGHTGRAY);
+      }
+
+      DrawText("Pressione Q ou ESC para fechar", 220, 300, 24, RAYWHITE);
+      return 0;
 }
 
 void escuridao(Jogo *j) //habilita o efeito de escuridão do evento especial
