@@ -38,8 +38,13 @@ int chegouNaSaida(Jogo *j){ //verifica se o jogador está com a quantidade neces
 }
 
 int mostrarFimDeJogo(Jogo *j, int resultado){ //mostra a tela de fim de jogo
-      (void)j;
-      (void)resultado;
+      (void) j;
+      ClearBackground(BLACK);
+      if (resultado == 1) {
+            DrawText("FORTUNE TIGER ISLAND", 220, 220, 48, GOLD);
+            DrawText("Pressione ENTER ou ESPAÇO para jogar", 240, 320, 24, RAYWHITE);
+            DrawText("Q ou fechar janela para sair", 240, 370, 20, LIGHTGRAY);
+      }
       return 0;
 }
 

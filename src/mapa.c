@@ -161,7 +161,20 @@ void atualizaJogador(Jogo *j) {
                                           // redesenhar
 }
 
-int validaMovimento(Jogo *j, int comando) {
+int ehTeclaMovimento(int comando) // impede de gastar energia ao apertar uma tecla que não é de movimento
+{
+  return comando == KEY_UP || comando == KEY_W || comando == 'w' ||
+         comando == KEY_DOWN || comando == KEY_S || comando == 's' ||
+         comando == KEY_LEFT || comando == KEY_A || comando == 'a' ||
+         comando == KEY_RIGHT || comando == KEY_D || comando == 'd';
+}
+
+int validaMovimento(Jogo *j, int comando)
+{
+  if (!ehTeclaMovimento(comando))
+  {
+    return 0;
+  }
   Jogo t = *j; // criamos um Jogo "temporário", uma cópia do jogo atual
 
   moverJogador(&t, comando); // usamos a função moverJogador para obter o
