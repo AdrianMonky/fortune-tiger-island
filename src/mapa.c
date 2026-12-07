@@ -302,3 +302,18 @@ int validaMovimento(Jogo *j, int comando) {
     return 1;
   }
 }
+
+void reiniciarJogo(Jogo *j, const char *nomeArquivo) {
+  Texturas texturaSave = j->texturas;
+  int estadoSpriteSave = j->spritesOn;
+
+  *j = (Jogo){0};
+  j->texturas = texturaSave;
+  j->spritesOn = estadoSpriteSave;
+
+  if (carregarMapa(nomeArquivo, j)) {
+    j->linhasA = j->linhasJ;
+    j->colunasA = j->colunasJ;
+    j->status = EM_ANDAMENTO;
+  }
+}

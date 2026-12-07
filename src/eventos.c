@@ -81,7 +81,18 @@ int mostrarFimDeJogo(Jogo *j, int resultado) {
   DrawText(turnosStr, 220, 285, 24, RAYWHITE);
   DrawText(energiaStr, 220, 320, 24, RAYWHITE);
 
-  DrawText("Pressione Q ou ESC para fechar", 220, 390, 24, RAYWHITE);
+  DrawText("Pressione R para reiniciar",
+           (LARGURA_TELA - MeasureText("Pressione R para reiniciar", 24)) / 2,
+           395, 24, RAYWHITE);
+  DrawText("Pressione Q ou ESC para fechar",
+           (LARGURA_TELA - MeasureText("Pressione Q ou ESC para fechar", 24)) /
+               2,
+           435, 24, RAYWHITE);
+
+  if (IsKeyPressed(KEY_R)) {
+    reiniciarJogo(j, j->mapaAtual); // implementação inicial, colocar
+                                    // sistemma de niveis dps
+  }
   return 0;
 }
 
@@ -111,9 +122,60 @@ void desenharEscuridao(
            BLACK);
 }
 
-void desenharTelaTitulo(void) {
+int desenharTelaTitulo(void) {
   ClearBackground(BLACK);
-  DrawText("FORTUNE TIGER ISLAND", 220, 220, 48, GOLD);
-  DrawText("Pressione ENTER ou ESPAÇO para jogar", 240, 320, 24, RAYWHITE);
-  DrawText("Q ou fechar janela para sair", 240, 370, 20, LIGHTGRAY);
+  DrawText("FORTUNE TIGER ISLAND",
+           (LARGURA_TELA - MeasureText("FORTUNE TIGER ISLAND", 48)) / 2, 160,
+           48, GOLD);
+  DrawText("Selecione o nivel:",
+           (LARGURA_TELA - MeasureText("Selecione o nivel", 24)) / 2, 245, 24,
+           RAYWHITE);
+  char *niveis[3] = {"Nivel 1", "Nivel 2", "Nivel 3"};
+  int btnLargura = 200;
+  int btnAltura = 55;
+  int espaco = 30;
+  int larguraTotal = (btnLargura * 3) + (espaco * 2);
+  int offsetX = (LARGURA_TELA - larguraTotal) / 2;
+  int offsetY = 320;
+
+  Vector2 mouse = GetMousePosition();
+  int nivel = 0;
+  int i;
+
+  for (i = 0; i < 3; i++) {
+    Rectangle btn = {(float)(offsetX + i * (btnLargura + espaco)),
+                     (float)offsetY, (float)btnLargura, (float)btnAltura};
+    int colisao = CheckCollisionPointRec(mouse, btn);
+    Color corBtn =
+        colisao ? GOLD
+                : DARKGRAY; // operador ternario (if else compacto) que decide
+                            // se o botao fica gold ou darkgrey dependendo se o
+                            // mouse esta ou n encima do botao
+
+    DrawRectangleRounded(btn, 0.25f, 4, corBtn);
+
+    int textoX = (int)btn.x + (btnLargura - MeasureText(niveis[i], 26)) / 2;
+    int textoY = (int)btn.y + (btnAltura - 26) / 2;
+    DrawText(niveis[i], textoX, textoY, 26, RAYWHITE);
+
+    if (colisao && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+      nivel = i + 1;
+    }
+  }
+
+  // atalho pelo teclado
+  int tecla = GetKeyPressed();
+  if (tecla == KEY_ONE)
+    nivel = 1;
+  if (tecla == KEY_TWO)
+    nivel = 2;
+  if (tecla == KEY_THREE)
+    nivel = 3;
+
+  DrawText("ESQ ou fechar janela para sair",
+           (LARGURA_TELA - MeasureText("ESQ ou fechar janela para sair", 20)) /
+               2,
+           440, 20, LIGHTGRAY);
+
+  return nivel;
 }
