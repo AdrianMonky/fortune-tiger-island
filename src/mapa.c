@@ -82,6 +82,28 @@ int carregarMapa(const char *nomeArquivo, Jogo *j) {
   return 1;
 }
 
+void carregaTexturas(Jogo *j) {
+  j->texturas.chao = LoadTexture("../sprites/caminho.png");
+  j->texturas.parede = LoadTexture("../sprites/obstaculo.png");
+  j->texturas.jogador = LoadTexture("../sprites/player.png");
+  j->texturas.cristal = LoadTexture("../sprites/cristal.png");
+  j->texturas.recuperacao = LoadTexture("../sprites/recuperacao.png");
+  j->texturas.armadilha = LoadTexture("../sprites/armadilha.png");
+  j->texturas.evento = LoadTexture("../sprites/evento.png");
+  j->texturas.saida = LoadTexture("../sprites/saida.png");
+}
+
+void descarregaTexturas(Jogo *j) {
+  UnloadTexture(j->texturas.chao);
+  UnloadTexture(j->texturas.parede);
+  UnloadTexture(j->texturas.jogador);
+  UnloadTexture(j->texturas.cristal);
+  UnloadTexture(j->texturas.recuperacao);
+  UnloadTexture(j->texturas.armadilha);
+  UnloadTexture(j->texturas.evento);
+  UnloadTexture(j->texturas.saida);
+}
+
 void desenharBlocoComLetra(int x, int y, int tam, Color corFundo,
                            const char *letra, Color corLetra) {
   int margem = 4;
@@ -105,37 +127,60 @@ void desenharJogo(Jogo *j) {
   int alturaMapa = j->linhas * (TAM_CEL + ESPACO_CEL) - ESPACO_CEL;
   int offsetX = (LARGURA_TELA - larguraMapa) / 2;
   int offsetY = (ALTURA_TELA - alturaMapa) / 2 - 20;
+  const char *textoBtn = "Mudar para Sprites";
+  int btnTamFonte = 20;
+  int btnAltura = 34;
+  int btnLargura = MeasureText(textoBtn, btnTamFonte) + 24;
+  Rectangle btn = {(LARGURA_TELA - btnLargura) / 2.0f, 12.0f, (float)btnLargura,
+                   (float)btnAltura};
 
-  for (i = 0; i < j->linhas; i++) {
-    for (k = 0; k < j->colunas; k++) {
-      // convertemos a posicao da matriz em coordenadas na tela
-      x = offsetX + k * (TAM_CEL + ESPACO_CEL);
-      y = offsetY + i * (TAM_CEL + ESPACO_CEL);
+  // mecanica do botao de trocar pra sprites
+  if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+      CheckCollisionPointRec(GetMousePosition(), btn)) {
+    j->spritesOn = !j->spritesOn; // alterna entre 1 e 0
+  }
 
-      DrawRectangle(x, y, TAM_CEL, TAM_CEL,
-                    LIGHTGRAY); // caso base: todo o mapa é caminho livre
-      switch (j->mapa[i][k]) {
-      case '#':
-        DrawRectangle(x, y, TAM_CEL, TAM_CEL, DARKGRAY); // obstaculo
-        break;
-      case 'P': // jogador
-        desenharBlocoComLetra(x, y, TAM_CEL, MAGENTA, "P", RAYWHITE);
-        break;
-      case 'C': // cristal
-        DrawCircle(x + TAM_CEL / 2, y + TAM_CEL / 2, 10, GOLD);
-        break;
-      case 'R': // recuperacao
-        desenharBlocoComLetra(x, y, TAM_CEL, DARKGREEN, "+", RAYWHITE);
-        break;
-      case 'A': // armadilha
-        desenharBlocoComLetra(x, y, TAM_CEL, RED, "A", RAYWHITE);
-        break;
-      case 'E': // evento
-        desenharBlocoComLetra(x, y, TAM_CEL, PURPLE, "?", RAYWHITE);
-        break;
-      case 'S': // saida
-        desenharBlocoComLetra(x, y, TAM_CEL, BLUE, "S", RAYWHITE);
-        break;
+  Color corBtn = j->spritesOn
+                     ? DARKGREEN
+                     : RED; // operador ternario (if else compacto) faz do botao
+                            // verde se ativado ou vermelho se n
+  DrawRectangleRounded(btn, 0.25f, 4, corBtn);
+  DrawText(textoBtn, (int)btn.x + 12, (int)btn.y + 7, btnTamFonte, RAYWHITE);
+
+  if (j->spritesOn) {
+    desenharJogoSprites(j, offsetX, offsetY);
+  } else {
+    for (i = 0; i < j->linhas; i++) {
+      for (k = 0; k < j->colunas; k++) {
+        // convertemos a posicao da matriz em coordenadas na tela
+        x = offsetX + k * (TAM_CEL + ESPACO_CEL);
+        y = offsetY + i * (TAM_CEL + ESPACO_CEL);
+
+        DrawRectangle(x, y, TAM_CEL, TAM_CEL,
+                      LIGHTGRAY); // caso base: todo o mapa é caminho livre
+        switch (j->mapa[i][k]) {
+        case '#':
+          DrawRectangle(x, y, TAM_CEL, TAM_CEL, DARKGRAY); // obstaculo
+          break;
+        case 'P': // jogador
+          desenharBlocoComLetra(x, y, TAM_CEL, MAGENTA, "P", RAYWHITE);
+          break;
+        case 'C': // cristal
+          DrawCircle(x + TAM_CEL / 2, y + TAM_CEL / 2, 10, GOLD);
+          break;
+        case 'R': // recuperacao
+          desenharBlocoComLetra(x, y, TAM_CEL, DARKGREEN, "+", RAYWHITE);
+          break;
+        case 'A': // armadilha
+          desenharBlocoComLetra(x, y, TAM_CEL, RED, "A", RAYWHITE);
+          break;
+        case 'E': // evento
+          desenharBlocoComLetra(x, y, TAM_CEL, PURPLE, "?", RAYWHITE);
+          break;
+        case 'S': // saida
+          desenharBlocoComLetra(x, y, TAM_CEL, BLUE, "S", RAYWHITE);
+          break;
+        }
       }
     }
   }
@@ -163,6 +208,53 @@ void desenharJogo(Jogo *j) {
   if (j->msg[0] != '\0') {
     int msgX = (LARGURA_TELA - MeasureText(j->msg, 22)) / 2;
     DrawText(j->msg, msgX, offsetY - 35, 22, YELLOW);
+  }
+}
+
+static void
+desenharSpriteCel(Texture2D tex, int x,
+                  int y) { // usamos static pra fazer essa função "privada"
+                           // somente para mapa.c mexer e usar
+  Rectangle origem = {0.0f, 0.0f, (float)tex.width, (float)tex.height};
+  Rectangle destino = {(float)x, (float)y, (float)TAM_CEL, (float)TAM_CEL};
+  DrawTexturePro(tex, origem, destino, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+}
+
+void desenharJogoSprites(const Jogo *j, int offsetX, int offsetY) {
+  int i, k;
+
+  // simplesmente traduzo desenharJogo mas pra sprites
+  for (i = 0; i < j->linhas; i++) {
+    for (k = 0; k < j->colunas; k++) {
+      int x = offsetX + k * (TAM_CEL + ESPACO_CEL);
+      int y = offsetY + i * (TAM_CEL + ESPACO_CEL);
+
+      desenharSpriteCel(j->texturas.chao, x, y);
+
+      switch (j->mapa[i][k]) {
+      case '#': // parede
+        desenharSpriteCel(j->texturas.parede, x, y);
+        break;
+      case 'P': // jogador
+        desenharSpriteCel(j->texturas.jogador, x, y);
+        break;
+      case 'C': // cristal
+        desenharSpriteCel(j->texturas.cristal, x, y);
+        break;
+      case 'R': // recuperacao
+        desenharSpriteCel(j->texturas.recuperacao, x, y);
+        break;
+      case 'A': // armadilha
+        desenharSpriteCel(j->texturas.armadilha, x, y);
+        break;
+      case 'E': // evento
+        desenharSpriteCel(j->texturas.evento, x, y);
+        break;
+      case 'S': // saida
+        desenharSpriteCel(j->texturas.saida, x, y);
+        break;
+      }
+    }
   }
 }
 

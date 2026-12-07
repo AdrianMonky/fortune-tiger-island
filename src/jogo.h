@@ -19,6 +19,17 @@
 #define ESPACO_CEL 4
 
 typedef struct {
+  Texture2D chao;
+  Texture2D parede;
+  Texture2D jogador;
+  Texture2D cristal;
+  Texture2D recuperacao;
+  Texture2D armadilha;
+  Texture2D evento;
+  Texture2D saida;
+} Texturas;
+
+typedef struct {
   char mapa[MAX_LINHAS][MAX_COLUNAS];
   int linhas, colunas;   // dimensões lidas do arquivo
   int linhasJ, colunasJ; // posição do jogador
@@ -29,6 +40,8 @@ typedef struct {
   char msg[TAM_MSG];
   int passosEscuridao;
   int status;
+  int spritesOn;
+  Texturas texturas;
 } Jogo;
 
 /*
@@ -46,9 +59,12 @@ void moverJogador(Jogo *jogo, int comando);
 
 int charValido(char c);
 int carregarMapa(const char *nomeArquivo, Jogo *j);
+void carregaTexturas(Jogo *j);
+void descarregaTexturas(Jogo *j);
 void desenharBlocoComLetra(int x, int y, int tam, Color corFundo,
                            const char *letra, Color corLetra);
 void desenharJogo(Jogo *j);
+void desenharJogoSprites(const Jogo *j, int offsetX, int offsetY);
 void atualizaJogador(Jogo *j);
 int validaMovimento(Jogo *j, int comando);
 

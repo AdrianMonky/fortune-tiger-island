@@ -11,6 +11,7 @@ int main() {
 
   InitWindow(LARGURA_TELA, ALTURA_TELA, "Fortune Tiger Island");
   SetTargetFPS(60);
+  carregaTexturas(&jogo);
 
   if (carregarMapa(MAPA, &jogo) == 0) {
     printf("Erro ao carregar o mapa/ mapa inválido!");
@@ -68,6 +69,7 @@ int main() {
     }
   }
 
+  descarregaTexturas(&jogo);
   CloseWindow();
   return 0;
 }
