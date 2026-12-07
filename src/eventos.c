@@ -10,6 +10,8 @@ void processarCasa(Jogo *j) {
   switch (j->mapa[j->linhasJ][j->colunasJ]) {
   case 'C': // cristal
     j->cristais++;
+    snprintf(j->msg, TAM_MSG, "Voce coletou um cristal! (%d/%d)", j->cristais,
+             j->minimoCristais);
     break;
   case 'R': // recuperação
     j->energia *= 1.15;
