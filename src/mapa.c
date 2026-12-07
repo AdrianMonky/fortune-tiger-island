@@ -1,8 +1,6 @@
 #include "jogo.h"
 #include "raylib.h"
 #include <stdio.h>
-#define TAM 36
-#define ESPACO 4
 
 int charValido(char c) {
   switch (c) {
@@ -103,60 +101,68 @@ void desenharBlocoComLetra(int x, int y, int tam, Color corFundo,
 void desenharJogo(Jogo *j) {
   int i, k;
   int x, y;
-  int larguraMapa = j->colunas * (TAM + ESPACO) - ESPACO;
-  int alturaMapa = j->linhas * (TAM + ESPACO) - ESPACO;
+  int larguraMapa = j->colunas * (TAM_CEL + ESPACO_CEL) - ESPACO_CEL;
+  int alturaMapa = j->linhas * (TAM_CEL + ESPACO_CEL) - ESPACO_CEL;
   int offsetX = (LARGURA_TELA - larguraMapa) / 2;
   int offsetY = (ALTURA_TELA - alturaMapa) / 2 - 20;
 
   for (i = 0; i < j->linhas; i++) {
     for (k = 0; k < j->colunas; k++) {
       // convertemos a posicao da matriz em coordenadas na tela
-      x = offsetX + k * (TAM + ESPACO);
-      y = offsetY + i * (TAM + ESPACO);
+      x = offsetX + k * (TAM_CEL + ESPACO_CEL);
+      y = offsetY + i * (TAM_CEL + ESPACO_CEL);
 
-      DrawRectangle(x, y, TAM, TAM,
+      DrawRectangle(x, y, TAM_CEL, TAM_CEL,
                     LIGHTGRAY); // caso base: todo o mapa é caminho livre
       switch (j->mapa[i][k]) {
       case '#':
-        DrawRectangle(x, y, TAM, TAM, DARKGRAY); // obstaculo
+        DrawRectangle(x, y, TAM_CEL, TAM_CEL, DARKGRAY); // obstaculo
         break;
       case 'P': // jogador
-        desenharBlocoComLetra(x, y, TAM, MAGENTA, "P", RAYWHITE);
+        desenharBlocoComLetra(x, y, TAM_CEL, MAGENTA, "P", RAYWHITE);
         break;
       case 'C': // cristal
-        DrawCircle(x + TAM / 2, y + TAM / 2, 10, GOLD);
+        DrawCircle(x + TAM_CEL / 2, y + TAM_CEL / 2, 10, GOLD);
         break;
       case 'R': // recuperacao
-        desenharBlocoComLetra(x, y, TAM, DARKGREEN, "+", RAYWHITE);
+        desenharBlocoComLetra(x, y, TAM_CEL, DARKGREEN, "+", RAYWHITE);
         break;
       case 'A': // armadilha
-        desenharBlocoComLetra(x, y, TAM, RED, "A", RAYWHITE);
+        desenharBlocoComLetra(x, y, TAM_CEL, RED, "A", RAYWHITE);
         break;
       case 'E': // evento
-        desenharBlocoComLetra(x, y, TAM, PURPLE, "E", RAYWHITE);
+        desenharBlocoComLetra(x, y, TAM_CEL, PURPLE, "?", RAYWHITE);
         break;
       case 'S': // saida
-        desenharBlocoComLetra(x, y, TAM, BLUE, "S", RAYWHITE);
+        desenharBlocoComLetra(x, y, TAM_CEL, BLUE, "S", RAYWHITE);
         break;
       }
     }
   }
 
-  char energia_str[16];
-  char cristal_str[16];
-  int energia_x = x + TAM / 2;
-  int hud_y = y + TAM / 2;
-  int cristal_x = energia_x + MeasureText(energia_str, 24) + 12;
-
-  snprintf(energia_str, sizeof(energia_str), "%d", j->energia);
-  DrawText(energia_str, energia_x, hud_y, 24, RAYWHITE);
-
-  snprintf(cristal_str, sizeof(energia_str), "%d", j->cristais);
-  DrawText(cristal_str, cristal_x, hud_y, 24, RAYWHITE);
-
   desenharEscuridao(j);
+
+  // ----------------------------------
+  // HUD do jogo
+  // ----------------------------------
+  char hudStatus[128];
+  const char *help = "WASD para mover  Q para desistir";
+  int tamFonte = 24;
+
+  snprintf(hudStatus, sizeof(hudStatus),
+           "Energia: %d Cristais: %d/%d Turnos: %d", j->energia, j->cristais,
+           j->minimoCristais, j->turnos);
+
+  int hudY = offsetY + alturaMapa + 18;
+  int statusX = (LARGURA_TELA - MeasureText(hudStatus, tamFonte)) / 2;
+  int controlesX = (LARGURA_TELA - MeasureText(help, 20)) / 2;
+
+  DrawText(hudStatus, statusX, hudY, tamFonte, RAYWHITE);
+  DrawText(help, controlesX, hudY + 30, 20, RAYWHITE);
+
   if (j->msg[0] != '\0') {
-    DrawText(j->msg, 20, ALTURA_TELA - 45, 24, YELLOW);
+    int msgX = (LARGURA_TELA - MeasureText(j->msg, 22)) / 2;
+    DrawText(j->msg, msgX, offsetY - 35, 22, YELLOW);
   }
 }
 
@@ -196,6 +202,7 @@ int validaMovimento(Jogo *j, int comando) {
     return 0;
   } else {
     j->energia -= 1;
+    j->turnos++;
     j->msg[0] = '\0';
     if (j->passosEscuridao > 0) {
       j->passosEscuridao--;
