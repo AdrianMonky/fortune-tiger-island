@@ -1,6 +1,7 @@
 #ifndef JOGO_H
 #define JOGO_H
 
+#include "raylib.h"
 // CONSTANTES DO JOGO
 #define MAX_LINHAS 20
 #define MAX_COLUNAS 40
@@ -14,6 +15,8 @@
 #define MIN_CRISTAIS 3
 #define TELA_TITULO 0
 #define TELA_JOGO 1
+#define TAM_CEL 36
+#define ESPACO_CEL 4
 
 typedef struct {
   char mapa[MAX_LINHAS][MAX_COLUNAS];
@@ -43,6 +46,8 @@ void moverJogador(Jogo *jogo, int comando);
 
 int charValido(char c);
 int carregarMapa(const char *nomeArquivo, Jogo *j);
+void desenharBlocoComLetra(int x, int y, int tam, Color corFundo,
+                           const char *letra, Color corLetra);
 void desenharJogo(Jogo *j);
 void atualizaJogador(Jogo *j);
 int validaMovimento(Jogo *j, int comando);

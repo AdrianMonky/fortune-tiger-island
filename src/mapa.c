@@ -1,8 +1,8 @@
 #include "jogo.h"
 #include "raylib.h"
 #include <stdio.h>
-#define TAM 28
-#define ESPACO 10
+#define TAM 36
+#define ESPACO 4
 
 int charValido(char c) {
   switch (c) {
@@ -84,15 +84,35 @@ int carregarMapa(const char *nomeArquivo, Jogo *j) {
   return 1;
 }
 
+void desenharBlocoComLetra(int x, int y, int tam, Color corFundo,
+                           const char *letra, Color corLetra) {
+  int margem = 4;
+  int tamInterno = tam - (margem * 2);
+  DrawRectangleRounded(
+      (Rectangle){x + margem, y + margem, tamInterno, tamInterno}, 0.25f, 4,
+      corFundo);
+
+  int tamFonte = 20;
+  int larguraTexto = MeasureText(letra, tamFonte);
+  int textoX = x + (tam - larguraTexto) / 2;
+  int textoY = y + (tam - tamFonte) / 2;
+
+  DrawText(letra, textoX, textoY, tamFonte, corLetra);
+}
+
 void desenharJogo(Jogo *j) {
   int i, k;
   int x, y;
+  int larguraMapa = j->colunas * (TAM + ESPACO) - ESPACO;
+  int alturaMapa = j->linhas * (TAM + ESPACO) - ESPACO;
+  int offsetX = (LARGURA_TELA - larguraMapa) / 2;
+  int offsetY = (ALTURA_TELA - alturaMapa) / 2 - 20;
 
   for (i = 0; i < j->linhas; i++) {
     for (k = 0; k < j->colunas; k++) {
       // convertemos a posicao da matriz em coordenadas na tela
-      x = k * (TAM + ESPACO);
-      y = i * (TAM + ESPACO);
+      x = offsetX + k * (TAM + ESPACO);
+      y = offsetY + i * (TAM + ESPACO);
 
       DrawRectangle(x, y, TAM, TAM,
                     LIGHTGRAY); // caso base: todo o mapa é caminho livre
@@ -101,27 +121,22 @@ void desenharJogo(Jogo *j) {
         DrawRectangle(x, y, TAM, TAM, DARKGRAY); // obstaculo
         break;
       case 'P': // jogador
-        DrawRectangle(x + TAM / 2, y + TAM / 2, TAM - 10, TAM - 10, MAGENTA);
-        DrawText("P", x + TAM / 2, y + TAM / 2, 24, RAYWHITE);
+        desenharBlocoComLetra(x, y, TAM, MAGENTA, "P", RAYWHITE);
         break;
       case 'C': // cristal
         DrawCircle(x + TAM / 2, y + TAM / 2, 10, GOLD);
         break;
       case 'R': // recuperacao
-        DrawRectangle(x + TAM / 2, y + TAM / 2, TAM - 10, TAM - 10, DARKGREEN);
-        DrawText("+", x + TAM / 2, y + TAM / 2, 24, RAYWHITE);
+        desenharBlocoComLetra(x, y, TAM, DARKGREEN, "+", RAYWHITE);
         break;
       case 'A': // armadilha
-        DrawRectangle(x + TAM / 2, y + TAM / 2, TAM - 10, TAM - 10, RED);
-        DrawText("A", x + TAM / 2, y + TAM / 2, 24, RAYWHITE);
+        desenharBlocoComLetra(x, y, TAM, RED, "A", RAYWHITE);
         break;
       case 'E': // evento
-        DrawRectangle(x + TAM / 2, y + TAM / 2, TAM - 10, TAM - 10, PURPLE);
-        DrawText("?", x + TAM / 2, y + TAM / 2, 24, RAYWHITE);
+        desenharBlocoComLetra(x, y, TAM, PURPLE, "E", RAYWHITE);
         break;
       case 'S': // saida
-        DrawRectangle(x + TAM / 2, y + TAM / 2, TAM - 10, TAM - 10, BLUE);
-        DrawText("S", x + TAM / 2, y + TAM / 2, 24, RAYWHITE);
+        desenharBlocoComLetra(x, y, TAM, BLUE, "S", RAYWHITE);
         break;
       }
     }
@@ -140,26 +155,23 @@ void desenharJogo(Jogo *j) {
   DrawText(cristal_str, cristal_x, hud_y, 24, RAYWHITE);
 
   desenharEscuridao(j);
-  if (j->msg[0] != '\0')
-  {
+  if (j->msg[0] != '\0') {
     DrawText(j->msg, 20, ALTURA_TELA - 45, 24, YELLOW);
   }
 }
 
-void atualizaJogador(Jogo *j)
-{
-  if (j->mapa[j->linhasA][j->colunasA] != 'S')
-  {
+void atualizaJogador(Jogo *j) {
+  if (j->mapa[j->linhasA][j->colunasA] != 'S') {
     j->mapa[j->linhasA][j->colunasA] = '.';
   }
 
-  if (j->mapa[j->linhasJ][j->colunasJ] != 'S')
-  {
+  if (j->mapa[j->linhasJ][j->colunasJ] != 'S') {
     j->mapa[j->linhasJ][j->colunasJ] = 'P';
   }
 }
 
-int ehTeclaMovimento(int comando) // impede de gastar energia ao apertar uma tecla que não é de movimento
+int ehTeclaMovimento(int comando) // impede de gastar energia ao apertar uma
+                                  // tecla que não é de movimento
 {
   return comando == KEY_UP || comando == KEY_W || comando == 'w' ||
          comando == KEY_DOWN || comando == KEY_S || comando == 's' ||
@@ -167,10 +179,8 @@ int ehTeclaMovimento(int comando) // impede de gastar energia ao apertar uma tec
          comando == KEY_RIGHT || comando == KEY_D || comando == 'd';
 }
 
-int validaMovimento(Jogo *j, int comando)
-{
-  if (!ehTeclaMovimento(comando))
-  {
+int validaMovimento(Jogo *j, int comando) {
+  if (!ehTeclaMovimento(comando)) {
     return 0;
   }
   Jogo t = *j; // criamos um Jogo "temporário", uma cópia do jogo atual
@@ -184,13 +194,10 @@ int validaMovimento(Jogo *j, int comando)
     return 0;
   } else if (t.mapa[t.linhasJ][t.colunasJ] == '#') {
     return 0;
-  }
-  else
-  {
+  } else {
     j->energia -= 1;
     j->msg[0] = '\0';
-    if (j->passosEscuridao > 0)
-    {
+    if (j->passosEscuridao > 0) {
       j->passosEscuridao--;
     }
     return 1;
