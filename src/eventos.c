@@ -53,14 +53,33 @@ int mostrarFimDeJogo(Jogo *j, int resultado) {
   ClearBackground(BLACK);
 
   if (resultado == VITORIA) {
-    DrawText("VITORIA! Voce escapou da ilha!", 220, 220, 36, GOLD);
+    DrawText("VITORIA! Voce escapou da ilha!", 220, 200, 36, GOLD);
   } else if (resultado == DERROTA) {
-    DrawText("DERROTA! Sua energia acabou.", 220, 220, 36, RED);
+    DrawText("DERROTA! Sua energia acabou.", 220, 200, 36, RED);
   } else if (resultado == DESISTIU) {
-    DrawText("VOCE SAIU DO JOGO.", 220, 220, 36, LIGHTGRAY);
+    DrawText("VOCE SAIU DO JOGO.", 220, 200, 36, LIGHTGRAY);
   }
 
-  DrawText("Pressione Q ou ESC para fechar", 220, 300, 24, RAYWHITE);
+  // stats da jogada
+  char cristaisStr[64], turnosStr[64], energiaStr[64];
+  int energiaFinal = (j->energia < 0)
+                         ? 0
+                         : j->energia; // op. ternario (if else compacto) proibe
+                                       // mostrar energia negativa (em caso de
+                                       // derrota com armadilha, por exemplo)
+
+  snprintf(cristaisStr, sizeof(cristaisStr),
+           "Cristais coletados: %d (minimo %d)", j->cristais,
+           j->minimoCristais);
+  snprintf(turnosStr, sizeof(turnosStr), "Turnos: %d", j->turnos);
+  snprintf(energiaStr, sizeof(energiaStr), "Energia restante: %d",
+           energiaFinal);
+
+  DrawText(cristaisStr, 220, 250, 24, RAYWHITE);
+  DrawText(turnosStr, 220, 285, 24, RAYWHITE);
+  DrawText(energiaStr, 220, 320, 24, RAYWHITE);
+
+  DrawText("Pressione Q ou ESC para fechar", 220, 390, 24, RAYWHITE);
   return 0;
 }
 
