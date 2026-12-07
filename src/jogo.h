@@ -42,6 +42,7 @@ typedef struct {
   int status;
   int spritesOn;
   Texturas texturas;
+  char *mapaAtual;
 } Jogo;
 
 /*
@@ -67,6 +68,7 @@ void desenharJogo(Jogo *j);
 void desenharJogoSprites(const Jogo *j, int offsetX, int offsetY);
 void atualizaJogador(Jogo *j);
 int validaMovimento(Jogo *j, int comando);
+void reiniciarJogo(Jogo *j, const char *nomeArquivo);
 
 /*
  * ===================================================
@@ -79,6 +81,6 @@ int mostrarFimDeJogo(Jogo *j, int resultado);
 int chegouNaSaida(Jogo *j);
 void escuridao(Jogo *j);
 void desenharEscuridao(const Jogo *j);
-void desenharTelaTitulo(void);
+int desenharTelaTitulo(void);
 
 #endif // !JOGO_H

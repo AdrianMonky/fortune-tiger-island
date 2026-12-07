@@ -1,5 +1,5 @@
 #include "jogo.h"
-#include <raylib.h>
+#include "raylib.h"
 
 int esperarTecla(Jogo *j, int telaFinal, int resultado) {
   int tecla;

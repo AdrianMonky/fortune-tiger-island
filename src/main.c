@@ -4,52 +4,59 @@
 #include <string.h>
 
 #define MAPA "../mapas/map1.txt"
+#define MAPA_2 "../mapas/map2.txt"
+#define MAPA_3 "../mapas/map3.txt"
 
 int main() {
   Jogo jogo = {0};
+  jogo.status = TELA_TITULO;
   int confirmarQ = 0;
+  int nivel;
 
   InitWindow(LARGURA_TELA, ALTURA_TELA, "Fortune Tiger Island");
   SetTargetFPS(60);
   carregaTexturas(&jogo);
 
-  if (carregarMapa(MAPA, &jogo) == 0) {
-    printf("Erro ao carregar o mapa/ mapa inválido!");
-  } else {
-    jogo.linhasA = jogo.linhasJ;
-    jogo.colunasA = jogo.colunasJ;
-
-    while (!WindowShouldClose() && jogo.status != EM_ANDAMENTO) {
-      int tecla = GetKeyPressed();
-      if (tecla == KEY_ENTER || tecla == KEY_SPACE) {
-        jogo.status = EM_ANDAMENTO;
-      }
-
+  while (!WindowShouldClose()) {
+    if (jogo.status == TELA_TITULO) {
       BeginDrawing();
-      desenharTelaTitulo();
+      nivel = desenharTelaTitulo();
       EndDrawing();
-    }
 
-    while (!WindowShouldClose() && jogo.status == EM_ANDAMENTO) {
+      if (nivel != 0) {
+        char *arquivoMapa = MAPA;
+        if (nivel == 2)
+          arquivoMapa = MAPA_2;
+        else if (nivel == 3)
+          arquivoMapa = MAPA_3;
+
+        if (carregarMapa(arquivoMapa, &jogo) == 0) {
+          printf("Erro ao carregar o mapa %s!\n", arquivoMapa);
+        } else {
+          jogo.mapaAtual = arquivoMapa;
+          jogo.linhasA = jogo.linhasJ;
+          jogo.colunasA = jogo.colunasJ;
+          confirmarQ = 0;
+          jogo.status = EM_ANDAMENTO;
+        }
+      }
+    } else if (jogo.status == EM_ANDAMENTO) {
       int tecla = esperarTecla(&jogo, 0, 0);
       if (WindowShouldClose() || tecla == 0) {
         break;
       }
-
-      if (tecla == 'q' || tecla == 'Q' || tecla == KEY_Q) {
+      if (tecla == KEY_Q) {
         if (confirmarQ) {
           jogo.status = DESISTIU;
-          break;
+          continue;
         } else {
           confirmarQ = 1;
-          snprintf(jogo.msg, TAM_MSG, "Pressione Q novamente para sair");
+          snprintf(jogo.msg, TAM_MSG, "Pressione Q novamente para sair!");
           continue;
         }
-      } else {
-        if (confirmarQ) {
-          confirmarQ = 0;
-          jogo.msg[0] = '\0';
-        }
+      } else if (confirmarQ) {
+        confirmarQ = 0;
+        jogo.msg[0] = '\0';
       }
 
       if (validaMovimento(&jogo, tecla)) {
@@ -60,15 +67,16 @@ int main() {
           jogo.status = DERROTA;
         }
       }
-    }
-
-    while (!WindowShouldClose() && jogo.status != EM_ANDAMENTO) {
+    } else {
       BeginDrawing();
       mostrarFimDeJogo(&jogo, jogo.status);
       EndDrawing();
+
+      if (IsKeyPressed(KEY_Q)) {
+        break;
+      }
     }
   }
-
   descarregaTexturas(&jogo);
   CloseWindow();
   return 0;
