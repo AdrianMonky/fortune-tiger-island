@@ -289,8 +289,10 @@ int validaMovimento(Jogo *j, int comando) {
   if (t.linhasJ >= j->linhas || t.linhasJ < 0 || t.colunasJ >= j->colunas ||
       t.colunasJ < 0) { // verificamos se o movimento é válido dentro das
                         // condições do mapa
-    return 0;
+                        snprintf(j->msg, TAM_MSG, "Não pode atravessar obstáculo");
+                        return 0;
   } else if (t.mapa[t.linhasJ][t.colunasJ] == '#') {
+    snprintf(j->msg, TAM_MSG, "Não pode atravessar obstáculo");
     return 0;
   } else {
     j->energia -= 1;
