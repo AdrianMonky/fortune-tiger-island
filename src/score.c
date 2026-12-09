@@ -3,7 +3,7 @@
 #include <string.h>
 
 int calculaPontuacao(Jogo *j) {
-  int energiaFinal = (j->energia > 0) ? 0 : j->energia;
+  int energiaFinal = (j->energia < 0) ? 0 : j->energia;
   int base = ((j->cristais * 100) + (energiaFinal * 10) - (j->turnos * 2)) *
              (j->nivelAtual);
   if (j->status == VITORIA) {
