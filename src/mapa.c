@@ -1,6 +1,7 @@
 #include "jogo.h"
 #include "raylib.h"
 #include <stdio.h>
+#include <string.h>
 
 int charValido(char c) {
   switch (c) {
@@ -288,9 +289,9 @@ int validaMovimento(Jogo *j, int comando) {
 
   if (t.linhasJ >= j->linhas || t.linhasJ < 0 || t.colunasJ >= j->colunas ||
       t.colunasJ < 0) { // verificamos se o movimento é válido dentro das
-                        // condições do mapa
-                        snprintf(j->msg, TAM_MSG, "Não pode atravessar obstáculo");
-                        return 0;
+    // condições do mapa
+    snprintf(j->msg, TAM_MSG, "Não pode atravessar obstáculo");
+    return 0;
   } else if (t.mapa[t.linhasJ][t.colunasJ] == '#') {
     snprintf(j->msg, TAM_MSG, "Não pode atravessar obstáculo");
     return 0;
@@ -308,10 +309,21 @@ int validaMovimento(Jogo *j, int comando) {
 void reiniciarJogo(Jogo *j, const char *nomeArquivo) {
   Texturas texturaSave = j->texturas;
   int estadoSpriteSave = j->spritesOn;
+  int nivelSave = j->nivelAtual;
+  char *mapaAtualSave = j->mapaAtual;
+  char nomeSave[MAX_NOME];
+  memcpy(nomeSave, j->nomeJogador, MAX_NOME);
+  Score topScoresSave[MAX_SCORES];
+  memcpy(topScoresSave, j->topScores, sizeof(topScoresSave));
 
   *j = (Jogo){0};
+
   j->texturas = texturaSave;
   j->spritesOn = estadoSpriteSave;
+  j->nivelAtual = nivelSave;
+  j->mapaAtual = mapaAtualSave;
+  memcpy(j->nomeJogador, nomeSave, MAX_NOME);
+  memcpy(j->topScores, topScoresSave, sizeof(topScoresSave));
 
   if (carregarMapa(nomeArquivo, j)) {
     j->linhasA = j->linhasJ;

@@ -55,15 +55,15 @@ int mostrarFimDeJogo(Jogo *j, int resultado) {
   ClearBackground(BLACK);
 
   if (resultado == VITORIA) {
-    DrawText("VITORIA! Voce escapou da ilha!", 220, 200, 36, GOLD);
+    DrawText("VITORIA! Voce escapou da ilha!", 220, 90, 36, GOLD);
   } else if (resultado == DERROTA) {
-    DrawText("DERROTA! Sua energia acabou.", 220, 200, 36, RED);
+    DrawText("DERROTA! Sua energia acabou.", 220, 90, 36, RED);
   } else if (resultado == DESISTIU) {
-    DrawText("VOCE SAIU DO JOGO.", 220, 200, 36, LIGHTGRAY);
+    DrawText("VOCE SAIU DO JOGO.", 220, 90, 36, LIGHTGRAY);
   }
 
   // stats da jogada
-  char cristaisStr[64], turnosStr[64], energiaStr[64];
+  char cristaisStr[64], turnosStr[64], energiaStr[64], pontosStr[64];
   int energiaFinal = (j->energia < 0)
                          ? 0
                          : j->energia; // op. ternario (if else compacto) proibe
@@ -76,18 +76,23 @@ int mostrarFimDeJogo(Jogo *j, int resultado) {
   snprintf(turnosStr, sizeof(turnosStr), "Turnos: %d", j->turnos);
   snprintf(energiaStr, sizeof(energiaStr), "Energia restante: %d",
            energiaFinal);
+  snprintf(pontosStr, sizeof(pontosStr), "Pontuação total: %d",
+           calculaPontuacao(j));
 
-  DrawText(cristaisStr, 220, 250, 24, RAYWHITE);
-  DrawText(turnosStr, 220, 285, 24, RAYWHITE);
-  DrawText(energiaStr, 220, 320, 24, RAYWHITE);
+  DrawText(cristaisStr, 220, 145, 24, RAYWHITE);
+  DrawText(turnosStr, 220, 175, 24, RAYWHITE);
+  DrawText(energiaStr, 220, 205, 24, RAYWHITE);
+  DrawText(pontosStr, 220, 235, 24, GOLD);
+
+  desenharRankingLocal(j->topScores, 220, 295);
 
   DrawText("Pressione R para reiniciar",
            (LARGURA_TELA - MeasureText("Pressione R para reiniciar", 24)) / 2,
-           395, 24, RAYWHITE);
+           520, 24, RAYWHITE);
   DrawText("Pressione Q ou ESC para fechar",
            (LARGURA_TELA - MeasureText("Pressione Q ou ESC para fechar", 24)) /
                2,
-           435, 24, RAYWHITE);
+           560, 24, RAYWHITE);
 
   if (IsKeyPressed(KEY_R)) {
     reiniciarJogo(j, j->mapaAtual); // implementação inicial, colocar
@@ -122,13 +127,59 @@ void desenharEscuridao(
            BLACK);
 }
 
-int desenharTelaTitulo(void) {
+int desenharTelaTitulo(Jogo *j) {
+  //----------------Titulo---------------------
   ClearBackground(BLACK);
   DrawText("FORTUNE TIGER ISLAND",
-           (LARGURA_TELA - MeasureText("FORTUNE TIGER ISLAND", 48)) / 2, 160,
+           (LARGURA_TELA - MeasureText("FORTUNE TIGER ISLAND", 48)) / 2, 110,
            48, GOLD);
+
+  //----------------Nome do Jogador---------------------
+  DrawText("Digite o seu nome:",
+           (LARGURA_TELA - MeasureText("Digite o seu nome:", 22)) / 2, 185, 22,
+           RAYWHITE);
+  int boxLargura = 320;
+  int boxAltura = 44;
+  Rectangle textoBox = {(LARGURA_TELA - boxLargura) / 2.0f, 218.0f,
+                        (float)boxLargura, (float)boxAltura};
+
+  int key = GetCharPressed();
+  while (key > 0) {
+    int tam = strlen(j->nomeJogador);
+    if ((key >= 32) && (key <= 125) &&
+        (tam <
+         MAX_NOME -
+             1)) { // garantimos que o nome tera caracteres "printaveis" dentro
+                   // da tabela ASCII e não passará do tamanho permitido de nome
+      j->nomeJogador[tam] =
+          (char)key; // transformamos o int recebido por GetCharPressed em seu
+                     // caractere correspondente na tabela ASCII
+      j->nomeJogador[tam + 1] = '\0';
+    }
+    key = GetCharPressed(); // chamamos denovo pra trocar
+  }
+
+  if (IsKeyPressed(KEY_BACKSPACE)) { // Mecanica de apagar texto
+    int tam = strlen(j->nomeJogador);
+    if (tam > 0) {
+      j->nomeJogador[tam - 1] = '\0';
+    }
+  }
+
+  DrawRectangleRec(textoBox, DARKGRAY);
+  DrawRectangleLinesEx(textoBox, 2, GOLD);
+
+  char textoExibido[MAX_NOME + 2];
+  int mostrarCursor = ((int)(GetTime() * 2) % 2) == 0;
+  snprintf(textoExibido, sizeof(textoExibido), "%s%s", j->nomeJogador,
+           mostrarCursor ? "_" : "");
+  int textoNomeX = (int)textoBox.x + 14;
+  int textoNomeY = (int)textoBox.y + (boxAltura - 24) / 2;
+  DrawText(textoExibido, textoNomeX, textoNomeY, 24, RAYWHITE);
+
+  //---------Selecao de nivel----------------------
   DrawText("Selecione o nivel:",
-           (LARGURA_TELA - MeasureText("Selecione o nivel", 24)) / 2, 245, 24,
+           (LARGURA_TELA - MeasureText("Selecione o nivel", 24)) / 2, 290, 24,
            RAYWHITE);
   char *niveis[3] = {"Nivel 1", "Nivel 2", "Nivel 3"};
   int btnLargura = 200;
@@ -178,4 +229,22 @@ int desenharTelaTitulo(void) {
            440, 20, LIGHTGRAY);
 
   return nivel;
+}
+
+void desenharRankingLocal(Score lista[MAX_SCORES], int x, int y) {
+  int i;
+
+  DrawText("TOP 5 SCORES", x, y, 24, GOLD);
+
+  for (i = 0; i < MAX_SCORES; i++) {
+    char linha[96];
+    if (lista[i].pontuacao > 0) {
+      snprintf(linha, sizeof(linha), "%d. %-15s %5d pts  (Nv.%d | %dC | %dT)",
+               i + 1, lista[i].nome, lista[i].pontuacao, lista[i].nivel,
+               lista[i].cristais, lista[i].turnos);
+    } else {
+      snprintf(linha, sizeof(linha), "%d. ---", i + 1);
+    }
+    DrawText(linha, x, y + 34 + (i * 28), 20, RAYWHITE);
+  }
 }
