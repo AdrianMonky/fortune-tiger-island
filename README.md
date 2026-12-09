@@ -37,7 +37,7 @@
   > D×3, S, D, S×3, A, S, D×4, S×2, D, S, D×2, W, D×4, S, D×2, S, A, S×3, D×7
 
 ## Como compilar e executar
-Em um sistema linux com raylib instalada (localmente ou pelo package manager), clone o repositório:
+Em um sistema linux com raylib instalada (localmente ou pelo package manager), clone o repositório e execute os seguintes comandos pelo terminal:
 ```bash
 cd fortune-tiger-island
 cd src
