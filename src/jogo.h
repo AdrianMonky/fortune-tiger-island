@@ -17,6 +17,17 @@
 #define TELA_JOGO 1
 #define TAM_CEL 36
 #define ESPACO_CEL 4
+#define MAX_NOME 16
+#define MAX_SCORES 5
+#define ARQUIVO_SCORES "highscores.bin"
+
+typedef struct {
+  char nome[MAX_NOME];
+  int pontuacao;
+  int cristais;
+  int turnos;
+  int nivel;
+} Score;
 
 typedef struct {
   Texture2D chao;
@@ -43,6 +54,10 @@ typedef struct {
   int spritesOn;
   Texturas texturas;
   char *mapaAtual;
+  int nivelAtual;
+  char nomeJogador[MAX_NOME];
+  int scoreSalvo;
+  Score topScores[MAX_SCORES];
 } Jogo;
 
 /*
@@ -81,6 +96,17 @@ int mostrarFimDeJogo(Jogo *j, int resultado);
 int chegouNaSaida(Jogo *j);
 void escuridao(Jogo *j);
 void desenharEscuridao(const Jogo *j);
-int desenharTelaTitulo(void);
+int desenharTelaTitulo(Jogo *j);
+void desenharRankingLocal(Score lista[MAX_SCORES], int x, int y);
+
+/*
+ * =======================================================
+ * FUNÇÕES DE SCORES
+ * ========================================================
+ */
+
+int calculaPontuacao(Jogo *j);
+int carregarScoresLocais(Score lista[MAX_SCORES]);
+int salvarScoresLocais(Score novoScore);
 
 #endif // !JOGO_H

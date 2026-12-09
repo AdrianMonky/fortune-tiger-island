@@ -13,6 +13,10 @@ int main() {
   int confirmarQ = 0;
   int nivel;
 
+  if (carregarScoresLocais(jogo.topScores) == 0) {
+    printf("Nenhum arquivo de score encontrado, iniciando ranking vazio!\n");
+  }
+
   InitWindow(LARGURA_TELA, ALTURA_TELA, "Fortune Tiger Island");
   SetTargetFPS(60);
   carregaTexturas(&jogo);
@@ -20,7 +24,7 @@ int main() {
   while (!WindowShouldClose()) {
     if (jogo.status == TELA_TITULO) {
       BeginDrawing();
-      nivel = desenharTelaTitulo();
+      nivel = desenharTelaTitulo(&jogo);
       EndDrawing();
 
       if (nivel != 0) {
@@ -36,6 +40,7 @@ int main() {
           jogo.mapaAtual = arquivoMapa;
           jogo.linhasA = jogo.linhasJ;
           jogo.colunasA = jogo.colunasJ;
+          jogo.nivelAtual = nivel;
           confirmarQ = 0;
           jogo.status = EM_ANDAMENTO;
         }
@@ -68,6 +73,24 @@ int main() {
         }
       }
     } else {
+
+      if (!jogo.scoreSalvo && jogo.status == VITORIA) {
+        Score novo = {0};
+        strncpy(novo.nome,
+                (jogo.nomeJogador[0] != '\0') ? jogo.nomeJogador : "Jogador",
+                MAX_NOME - 1);
+        novo.pontuacao = calculaPontuacao(&jogo);
+        novo.cristais = jogo.cristais;
+        novo.turnos = jogo.turnos;
+        novo.nivel = jogo.nivelAtual;
+
+        if (salvarScoresLocais(novo) != 1) {
+          printf("Erro ao salvar o score!\n");
+        }
+        carregarScoresLocais(jogo.topScores);
+        jogo.scoreSalvo = 1;
+      }
+
       BeginDrawing();
       mostrarFimDeJogo(&jogo, jogo.status);
       EndDrawing();
