@@ -23,6 +23,7 @@ int charValido(char c) {
 int carregarMapa(const char *nomeArquivo, Jogo *j) {
   FILE *mapa = fopen(nomeArquivo, "r");
   int i, k;
+  int playerCont = 0;
 
   /*==========================================================
    *  LEITURA DO ARQUIVO
@@ -69,6 +70,7 @@ int carregarMapa(const char *nomeArquivo, Jogo *j) {
           return 0;
         }
         if (j->mapa[i][k] == 'P') {
+          playerCont++;
           j->linhasJ = i;
           j->colunasJ = k;
         }
@@ -80,6 +82,11 @@ int carregarMapa(const char *nomeArquivo, Jogo *j) {
     }
   }
   fclose(mapa);
+
+  if (playerCont != 1) {
+    return 0;
+  }
+
   return 1;
 }
 
